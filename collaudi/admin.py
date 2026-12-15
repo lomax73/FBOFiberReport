@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import FiberMeasurement, FiberStrand, FiberTest, Project
+from .models import FiberStrandAttachment, FiberMeasurement, FiberStrand, FiberTest, Project
 
 
 class FiberMeasurementInline(admin.TabularInline):
@@ -12,6 +12,11 @@ class FiberStrandInline(admin.TabularInline):
     model = FiberStrand
     extra = 0
     show_change_link = True
+
+
+class FiberStrandAttachmentInline(admin.TabularInline):
+    model = FiberStrandAttachment
+    extra = 0
 
 
 class FiberTestInline(admin.TabularInline):
@@ -36,4 +41,4 @@ class FiberTestAdmin(admin.ModelAdmin):
 @admin.register(FiberStrand)
 class FiberStrandAdmin(admin.ModelAdmin):
     list_display = ('fiber_test', 'number', 'panel_position', 'direction_mode')
-    inlines = [FiberMeasurementInline]
+    inlines = [FiberMeasurementInline, FiberStrandAttachmentInline]

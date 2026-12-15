@@ -147,7 +147,7 @@
             <tr>
                 <td>{{ m.wavelength_nm }}</td>
                 <td>{{ m.direction_label_text }}</td>
-                <td>{% if m.measured_db is not None %}{{ m.measured_db }}{% else %}&mdash;{% endif %}</td>
+                <td>{% if m.measured_db is not None %}{{ m.measured_db|floatformat:3 }}{% else %}&mdash;{% endif %}</td>
                 <td>{{ m.theoretical_db|floatformat:2 }}</td>
                 <td>
                     {% if m.is_plausible is None %}
@@ -162,6 +162,17 @@
             {% endfor %}
         </tbody>
     </table>
+    {% if strand.attachments.all %}
+    <p class="strand-title" style="font-weight:400;">{{ t.instrument_photos }}</p>
+    <div>
+        {% for a in strand.attachments.all %}
+        <figure style="display:inline-block; margin:0 0.5rem 0.5rem 0; vertical-align:top;">
+            <img src="{{ a.image_uri }}" style="max-height:140px; max-width:220px;" alt="{{ t.instrument_photos }}">
+            {% if a.description %}<figcaption style="font-size:8pt; color:#64748b;">{{ a.description }}</figcaption>{% endif %}
+        </figure>
+        {% endfor %}
+    </div>
+    {% endif %}
     {% endfor %}
 </div>
 {% endfor %}

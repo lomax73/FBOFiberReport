@@ -14,5 +14,7 @@ urlpatterns = [
     path('tratte/<int:pk>/modifica/', views.FiberTestUpdateView.as_view(), name='fibertest-update'),
     path('tratte/<int:pk>/elimina/', views.FiberTestDeleteView.as_view(), name='fibertest-delete'),
     path('tratte/<int:pk>/misure/', views.fibertest_measurements, name='fibertest-measurements'),
+    path('fibre/<int:pk>/allegati/nuovo/', views.attachment_add, name='attachment-add'),
+    path('allegati/<int:pk>/elimina/', views.attachment_delete, name='attachment-delete'),
     path('fibre/<int:pk>/modifica/', views.strand_update, name='strand-update'),
 ]

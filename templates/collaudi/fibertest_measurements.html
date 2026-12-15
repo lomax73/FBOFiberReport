@@ -46,6 +46,25 @@
                 {% endfor %}
             </tbody>
         </table>
+        <div style="margin-top:1rem; padding-top:0.75rem; border-top:1px solid #e2e8f0;">
+            <h3 style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.04em; color:#64748b; margin:0 0 0.5rem;">Foto strumento di misura</h3>
+            {% if group.strand.attachments.all %}
+            <div style="display:flex; flex-wrap:wrap; gap:1rem; margin-bottom:0.75rem;">
+                {% for a in group.strand.attachments.all %}
+                <div style="width:180px;">
+                    <a href="{{ a.image.url }}" target="_blank"><img src="{{ a.image.url }}" alt="{{ a.description|default:'Foto strumento' }}" style="width:100%; height:130px; object-fit:cover; border-radius:8px;"></a>
+                    {% if a.description %}<div style="font-size:0.8rem; color:#475569;">{{ a.description }}</div>{% endif %}
+                    <button class="btn btn-secondary" type="submit" form="del-{{ a.pk }}" onclick="return confirm('Eliminare questa foto?');" style="margin-top:0.25rem;">Elimina</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+                <input type="file" name="image" accept="image/*" multiple required form="att-{{ group.strand.pk }}">
+                <input type="text" name="description" maxlength="200" placeholder="Descrizione (opzionale)" form="att-{{ group.strand.pk }}" style="flex:1; min-width:200px;">
+                <button class="btn btn-secondary" type="submit" form="att-{{ group.strand.pk }}">Carica foto</button>
+            </div>
+        </div>
     </div>
     {% endfor %}
     <div style="margin-top:1rem;">
@@ -53,6 +72,14 @@
         <a class="btn btn-secondary" href="{% url 'project-detail' project.pk %}">Torna al progetto</a>
     </div>
 </form>
+
+{# Form nascosti per le foto: fuori dal form misure (i form non si annidano), collegati con l'attributo form= #}
+{% for group in strand_groups %}
+<form id="att-{{ group.strand.pk }}" method="post" action="{% url 'attachment-add' group.strand.pk %}" enctype="multipart/form-data" hidden>{% csrf_token %}</form>
+{% for a in group.strand.attachments.all %}
+<form id="del-{{ a.pk }}" method="post" action="{% url 'attachment-delete' a.pk %}" hidden>{% csrf_token %}</form>
+{% endfor %}
+{% endfor %}
 
 <p class="hint" style="color:#94a3b8; font-size:0.85rem;">
     Il valore teorico è calcolato da lunghezza tratta, tipo di fibra, giunzioni e connettori inseriti per questa tratta

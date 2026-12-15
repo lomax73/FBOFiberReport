@@ -86,7 +86,7 @@
             <tr>
                 <td>{{ m.wavelength_nm }}</td>
                 <td>{{ m.get_direction_display }}</td>
-                <td>{% if m.measured_db is not None %}{{ m.measured_db }}{% else %}—{% endif %}</td>
+                <td>{% if m.measured_db is not None %}{{ m.measured_db|floatformat:3 }}{% else %}—{% endif %}</td>
                 <td>{{ m.theoretical_db|floatformat:2 }}</td>
                 <td>
                     {% if m.is_plausible is None %}

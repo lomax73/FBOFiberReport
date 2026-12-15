@@ -122,6 +122,27 @@ class FiberTest(models.Model):
             strand.sync_measurements(wavelengths)
 
 
+class FiberStrandAttachment(models.Model):
+    """Foto/immagini dello strumento (tester, OTDR, misuratore) o dei file di
+    misura, allegate a una fibra."""
+
+    strand = models.ForeignKey('FiberStrand', on_delete=models.CASCADE, related_name='attachments')
+    image = models.ImageField('Foto', upload_to='strand_attachments/')
+    description = models.CharField('Descrizione', max_length=200, blank=True)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['uploaded_at', 'pk']
+
+    def __str__(self):
+        return f'{self.strand} · allegato {self.pk}'
+
+    @property
+    def image_uri(self):
+        """URI file:// per il report PDF (WeasyPrint)."""
+        return Path(self.image.path).as_uri() if self.image else None
+
+
 class FiberStrand(models.Model):
     DIRECTION_MODE_CHOICES = [
         ('both', 'Entrambe le direzioni'),
@@ -186,7 +207,7 @@ class FiberMeasurement(models.Model):
     wavelength_nm = models.PositiveIntegerField('Lunghezza d\'onda (nm)')
     direction = models.CharField('Direzione', max_length=3, choices=DIRECTION_CHOICES)
     measured_db = models.DecimalField(
-        'Attenuazione misurata (dB)', max_digits=6, decimal_places=2, null=True, blank=True,
+        'Attenuazione misurata (dB)', max_digits=7, decimal_places=3, null=True, blank=True,
     )
 
     class Meta:

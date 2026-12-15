@@ -2,7 +2,7 @@ from django import forms
 from django.forms import inlineformset_factory
 
 from . import portal_client, services
-from .models import FiberMeasurement, FiberStrand, FiberTest, Project
+from .models import FiberStrandAttachment, FiberMeasurement, FiberStrand, FiberTest, Project
 
 
 class ProjectForm(forms.ModelForm):
@@ -91,8 +91,14 @@ class FiberStrandForm(forms.ModelForm):
         fields = ['panel_position', 'direction_mode', 'image']
 
 
+class FiberStrandAttachmentForm(forms.ModelForm):
+    class Meta:
+        model = FiberStrandAttachment
+        fields = ['image', 'description']
+
+
 class FiberMeasurementForm(forms.ModelForm):
-    measured_db = forms.DecimalField(max_digits=6, decimal_places=2, required=True)
+    measured_db = forms.DecimalField(max_digits=7, decimal_places=3, required=True)
 
     class Meta:
         model = FiberMeasurement

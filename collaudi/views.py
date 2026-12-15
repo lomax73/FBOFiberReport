@@ -3,7 +3,9 @@ from pathlib import Path
 
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib import messages
 from django.http import HttpResponse
+from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
@@ -13,8 +15,8 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, T
 from weasyprint import HTML
 
 from . import portal_client, report_i18n, services
-from .forms import FiberMeasurementFormSet, FiberStrandForm, FiberTestForm, ProjectForm
-from .models import FiberStrand, FiberTest, Project
+from .forms import FiberStrandAttachmentForm, FiberMeasurementFormSet, FiberStrandForm, FiberTestForm, ProjectForm
+from .models import FiberStrandAttachment, FiberStrand, FiberTest, Project
 
 
 @dataclass
@@ -213,14 +215,49 @@ def fibertest_measurements(request, pk):
         'project': fiber_test.project,
         'fiber_test': fiber_test,
         'strand_groups': strand_groups,
+        'attachment_form': FiberStrandAttachmentForm(),
     })
+
+
+@login_required
+@require_POST
+def attachment_add(request, pk):
+    strand = get_object_or_404(FiberStrand, pk=pk)
+    test_pk = strand.fiber_test_id
+    files = request.FILES.getlist('image')
+    description = request.POST.get('description', '')[:200]
+    if not files:
+        messages.error(request, 'Seleziona almeno una foto da caricare.')
+        return redirect('fibertest-measurements', pk=test_pk)
+    saved = 0
+    for f in files:
+        form = FiberStrandAttachmentForm({'description': description}, {'image': f})
+        if form.is_valid():
+            form.instance.strand = strand
+            form.save()
+            saved += 1
+        else:
+            messages.error(request, f'{f.name}: file non valido (serve un\'immagine).')
+    if saved:
+        messages.success(request, f'{saved} foto caricate.')
+    return redirect('fibertest-measurements', pk=test_pk)
+
+
+@login_required
+@require_POST
+def attachment_delete(request, pk):
+    attachment = get_object_or_404(FiberStrandAttachment, pk=pk)
+    test_pk = attachment.strand.fiber_test_id
+    attachment.image.delete(save=False)
+    attachment.delete()
+    return redirect('fibertest-measurements', pk=test_pk)
 
 
 @login_required
 def project_report_pdf(request, pk):
     project = get_object_or_404(Project, pk=pk)
     _attach_clienti([project])
-    fiber_tests = list(project.fiber_tests.prefetch_related('strands__measurements'))
+    fiber_tests = list(project.fiber_tests.prefetch_related('strands__measurements', 'strands__attachments'))
     logo_uri = Path(project.logo.path).as_uri() if project.logo else None
     lang = project.report_language
     t = report_i18n.strings(lang)
