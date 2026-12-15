@@ -167,7 +167,8 @@
     <div>
         {% for a in strand.attachments.all %}
         <figure style="display:inline-block; margin:0 0.5rem 0.5rem 0; vertical-align:top;">
-            <img src="{{ a.image_uri }}" style="max-height:140px; max-width:220px;" alt="{{ t.instrument_photos }}">
+            {% if a.image_uri %}<img src="{{ a.image_uri }}" style="max-height:140px; max-width:220px;" alt="{{ t.instrument_photos }}">
+            {% else %}<div style="border:1px solid #cbd5e1; border-radius:4px; padding:0.5rem 0.8rem; font-size:9pt;">PDF &middot; {{ a.filename }}</div>{% endif %}
             {% if a.description %}<figcaption style="font-size:8pt; color:#64748b;">{{ a.description }}</figcaption>{% endif %}
         </figure>
         {% endfor %}

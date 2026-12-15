@@ -224,22 +224,22 @@ def fibertest_measurements(request, pk):
 def attachment_add(request, pk):
     strand = get_object_or_404(FiberStrand, pk=pk)
     test_pk = strand.fiber_test_id
-    files = request.FILES.getlist('image')
+    files = request.FILES.getlist('file')
     description = request.POST.get('description', '')[:200]
     if not files:
-        messages.error(request, 'Seleziona almeno una foto da caricare.')
+        messages.error(request, 'Seleziona almeno un file (foto o PDF) da caricare.')
         return redirect('fibertest-measurements', pk=test_pk)
     saved = 0
     for f in files:
-        form = FiberStrandAttachmentForm({'description': description}, {'image': f})
+        form = FiberStrandAttachmentForm({'description': description}, {'file': f})
         if form.is_valid():
             form.instance.strand = strand
             form.save()
             saved += 1
         else:
-            messages.error(request, f'{f.name}: file non valido (serve un\'immagine).')
+            messages.error(request, f'{f.name}: ' + ' '.join(form.errors.get('file', ['file non valido.'])))
     if saved:
-        messages.success(request, f'{saved} foto caricate.')
+        messages.success(request, f'{saved} file caricati.')
     return redirect('fibertest-measurements', pk=test_pk)
 
 
@@ -248,7 +248,7 @@ def attachment_add(request, pk):
 def attachment_delete(request, pk):
     attachment = get_object_or_404(FiberStrandAttachment, pk=pk)
     test_pk = attachment.strand.fiber_test_id
-    attachment.image.delete(save=False)
+    attachment.file.delete(save=False)
     attachment.delete()
     return redirect('fibertest-measurements', pk=test_pk)
 

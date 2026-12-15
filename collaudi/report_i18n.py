@@ -25,7 +25,7 @@ STRINGS = {
         'pending': 'In attesa',
         'verified': 'Verificato',
         'to_verify': 'Da verificare',
-        'instrument_photos': 'Foto strumento di misura',
+        'instrument_photos': 'Foto e file dello strumento di misura',
         'footer': (
             'Valori teorici stimati con coefficienti tipici (ITU-T G.652/G.657, IEC 60793, prassi '
             'TIA-568): a scopo di verifica di plausibilità, non sostituiscono le specifiche di '
@@ -54,7 +54,7 @@ STRINGS = {
         'pending': 'Pending',
         'verified': 'Verified',
         'to_verify': 'Needs review',
-        'instrument_photos': 'Measuring instrument photos',
+        'instrument_photos': 'Measuring instrument photos and files',
         'footer': (
             'Theoretical values estimated using typical coefficients (ITU-T G.652/G.657, IEC 60793, '
             'TIA-568 practice): for plausibility-check purposes only, they do not replace the project '
@@ -83,7 +83,7 @@ STRINGS = {
         'pending': 'Ausstehend',
         'verified': 'Verifiziert',
         'to_verify': 'Zu überprüfen',
-        'instrument_photos': 'Fotos des Messgeräts',
+        'instrument_photos': 'Fotos und Dateien des Messgeräts',
         'footer': (
             'Theoretische Werte geschätzt anhand typischer Koeffizienten (ITU-T G.652/G.657, IEC 60793, '
             'TIA-568-Praxis): dienen nur der Plausibilitätsprüfung und ersetzen nicht die '

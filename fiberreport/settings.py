@@ -146,6 +146,8 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
+X_FRAME_OPTIONS = 'SAMEORIGIN'  # serve per l'anteprima dei PDF allegati in iframe
+
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 

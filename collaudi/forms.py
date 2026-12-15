@@ -94,7 +94,7 @@ class FiberStrandForm(forms.ModelForm):
 class FiberStrandAttachmentForm(forms.ModelForm):
     class Meta:
         model = FiberStrandAttachment
-        fields = ['image', 'description']
+        fields = ['file', 'description']
 
 
 class FiberMeasurementForm(forms.ModelForm):

@@ -10,6 +10,9 @@
     #photoViewer .pv-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.6rem 1rem; color: #fff; font-size: 0.9rem; }
     #photoViewer .pv-bar button { background: #fff; color: #0f172a; border: 0; border-radius: 6px; padding: 0.35rem 0.8rem; cursor: pointer; font-weight: 600; margin-left: 0.4rem; }
     #photoViewer .pv-stage { flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 0.5rem; }
+    #photoViewer iframe { width: 100%; height: 100%; border: 0; background: #fff; display: none; }
+    #photoViewer.pdf iframe { display: block; }
+    #photoViewer.pdf .pv-stage img, #photoViewer.pdf #pvZoom { display: none; }
     #photoViewer img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
     #photoViewer.zoomed .pv-stage { display: block; }
     #photoViewer.zoomed img { max-width: none; max-height: none; cursor: zoom-out; }
@@ -62,12 +65,15 @@
             </tbody>
         </table>
         <div style="margin-top:1rem; padding-top:0.75rem; border-top:1px solid #e2e8f0;">
-            <h3 style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.04em; color:#64748b; margin:0 0 0.5rem;">Foto strumento di misura</h3>
+            <h3 style="font-size:0.85rem; text-transform:uppercase; letter-spacing:0.04em; color:#64748b; margin:0 0 0.5rem;">Foto e PDF dello strumento di misura</h3>
             {% if group.strand.attachments.all %}
             <div style="display:flex; flex-wrap:wrap; gap:1rem; margin-bottom:0.75rem;">
                 {% for a in group.strand.attachments.all %}
                 <div style="width:180px;">
-                    <a href="{{ a.image.url }}" class="photo-thumb" data-caption="{{ a.description }}" target="_blank"><img src="{{ a.image.url }}" alt="{{ a.description|default:'Foto strumento' }}" style="width:100%; height:130px; object-fit:cover; border-radius:8px;"></a>
+                    <a href="{{ a.file.url }}" class="photo-thumb" data-caption="{% if a.description %}{{ a.description }}{% else %}{{ a.filename }}{% endif %}"{% if a.is_pdf %} data-type="pdf"{% endif %} target="_blank">
+                        {% if a.is_pdf %}<div style="width:100%; height:130px; border-radius:8px; background:#f1f5f9; border:1px solid #cbd5e1; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#b91c1c; font-weight:700;">PDF<span style="font-weight:400; color:#475569; font-size:0.75rem; padding:0 0.4rem; word-break:break-all; text-align:center;">{{ a.filename }}</span></div>
+                        {% else %}<img src="{{ a.file.url }}" alt="{{ a.description|default:'Foto strumento' }}" style="width:100%; height:130px; object-fit:cover; border-radius:8px;">{% endif %}
+                    </a>
                     {% if a.description %}<div style="font-size:0.8rem; color:#475569;">{{ a.description }}</div>{% endif %}
                     <button class="btn btn-secondary" type="submit" form="del-{{ a.pk }}" onclick="return confirm('Eliminare questa foto?');" style="margin-top:0.25rem;">Elimina</button>
                 </div>
@@ -75,9 +81,9 @@
             </div>
             {% endif %}
             <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
-                <input type="file" name="image" accept="image/*" multiple required form="att-{{ group.strand.pk }}">
+                <input type="file" name="file" accept="image/*,application/pdf,.pdf" multiple required form="att-{{ group.strand.pk }}">
                 <input type="text" name="description" maxlength="200" placeholder="Descrizione (opzionale)" form="att-{{ group.strand.pk }}" style="flex:1; min-width:200px;">
-                <button class="btn btn-secondary" type="submit" form="att-{{ group.strand.pk }}">Carica foto</button>
+                <button class="btn btn-secondary" type="submit" form="att-{{ group.strand.pk }}">Carica file</button>
             </div>
             <div class="upload-preview" data-for="att-{{ group.strand.pk }}" style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.5rem;"></div>
         </div>
@@ -108,27 +114,30 @@
         <span id="pvCaption"></span>
         <span><button type="button" id="pvZoom">Dimensione reale</button><button type="button" id="pvClose">Chiudi (Esc)</button></span>
     </div>
-    <div class="pv-stage"><img id="pvImg" alt="Anteprima foto"></div>
+    <div class="pv-stage"><img id="pvImg" alt="Anteprima foto"><iframe id="pvFrame" title="Anteprima PDF"></iframe></div>
 </div>
 <script>
 (function () {
     var v = document.getElementById('photoViewer'), img = document.getElementById('pvImg'),
         cap = document.getElementById('pvCaption'), zb = document.getElementById('pvZoom');
-    function open(src, caption) {
-        img.src = src; cap.textContent = caption || '';
+    var frame = document.getElementById('pvFrame');
+    function open(src, caption, isPdf) {
+        cap.textContent = caption || '';
         v.classList.remove('zoomed'); zb.textContent = 'Dimensione reale';
+        v.classList.toggle('pdf', !!isPdf);
+        if (isPdf) { frame.src = src; } else { img.src = src; }
         v.classList.add('open');
     }
-    function close() { v.classList.remove('open'); img.removeAttribute('src'); }
+    function close() { v.classList.remove('open'); img.removeAttribute('src'); frame.removeAttribute('src'); }
     function toggleZoom() {
         var z = v.classList.toggle('zoomed');
         zb.textContent = z ? 'Adatta allo schermo' : 'Dimensione reale';
     }
     document.addEventListener('click', function (e) {
         var a = e.target.closest('a.photo-thumb');
-        if (a) { e.preventDefault(); open(a.href, a.dataset.caption); return; }
+        if (a) { e.preventDefault(); open(a.href, a.dataset.caption, a.dataset.type === 'pdf'); return; }
         var up = e.target.closest('.upload-preview img');
-        if (up) { open(up.src, up.title); }
+        if (up) { open(up.src, up.title, false); }
     });
     document.getElementById('pvClose').addEventListener('click', close);
     zb.addEventListener('click', toggleZoom);
@@ -146,6 +155,13 @@
             box.querySelectorAll('img').forEach(function (i) { URL.revokeObjectURL(i.src); });
             box.innerHTML = '';
             Array.prototype.forEach.call(inp.files, function (f) {
+                if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+                    var c = document.createElement('span');
+                    c.textContent = 'PDF · ' + f.name;
+                    c.style.cssText = 'border:1px solid #cbd5e1; border-radius:6px; padding:0.4rem 0.7rem; font-size:0.85rem;';
+                    box.appendChild(c);
+                    return;
+                }
                 var i = document.createElement('img');
                 i.src = URL.createObjectURL(f); i.title = f.name; i.alt = f.name;
                 box.appendChild(i);

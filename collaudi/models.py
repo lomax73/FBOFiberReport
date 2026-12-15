@@ -1,8 +1,11 @@
 from decimal import Decimal
 from pathlib import Path
 
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
+
+from PIL import Image
 
 from . import services
 
@@ -122,12 +125,36 @@ class FiberTest(models.Model):
             strand.sync_measurements(wavelengths)
 
 
+ATTACHMENT_IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
+
+
+def validate_attachment(f):
+    """Accetta solo immagini valide o PDF veri (controlla il contenuto, non
+    solo l'estensione)."""
+    ext = Path(f.name).suffix.lower()
+    f.seek(0)
+    if ext == '.pdf':
+        head = f.read(5)
+        f.seek(0)
+        if head != b'%PDF-':
+            raise ValidationError('Il file non è un PDF valido.')
+    elif ext in ATTACHMENT_IMAGE_EXTENSIONS:
+        try:
+            Image.open(f).verify()
+        except Exception:
+            raise ValidationError("Il file non è un'immagine valida.")
+        finally:
+            f.seek(0)
+    else:
+        raise ValidationError('Formato non supportato: servono foto (JPG, PNG, GIF, WebP) o PDF.')
+
+
 class FiberStrandAttachment(models.Model):
-    """Foto/immagini dello strumento (tester, OTDR, misuratore) o dei file di
-    misura, allegate a una fibra."""
+    """Foto o PDF dello strumento (tester, OTDR, misuratore) o dei suoi file
+    di misura, allegati a una fibra."""
 
     strand = models.ForeignKey('FiberStrand', on_delete=models.CASCADE, related_name='attachments')
-    image = models.ImageField('Foto', upload_to='strand_attachments/')
+    file = models.FileField('File', upload_to='strand_attachments/', validators=[validate_attachment])
     description = models.CharField('Descrizione', max_length=200, blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
@@ -138,9 +165,20 @@ class FiberStrandAttachment(models.Model):
         return f'{self.strand} · allegato {self.pk}'
 
     @property
+    def is_pdf(self):
+        return Path(self.file.name).suffix.lower() == '.pdf'
+
+    @property
+    def filename(self):
+        return Path(self.file.name).name
+
+    @property
     def image_uri(self):
-        """URI file:// per il report PDF (WeasyPrint)."""
-        return Path(self.image.path).as_uri() if self.image else None
+        """URI file:// per il report PDF (WeasyPrint); None per i PDF, che
+        non si possono incorporare come immagine."""
+        if not self.file or self.is_pdf:
+            return None
+        return Path(self.file.path).as_uri()
 
 
 class FiberStrand(models.Model):
