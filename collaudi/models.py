@@ -207,7 +207,7 @@ class FiberMeasurement(models.Model):
     wavelength_nm = models.PositiveIntegerField('Lunghezza d\'onda (nm)')
     direction = models.CharField('Direzione', max_length=3, choices=DIRECTION_CHOICES)
     measured_db = models.DecimalField(
-        'Attenuazione misurata (dB)', max_digits=7, decimal_places=3, null=True, blank=True,
+        'Attenuazione misurata (dB)', max_digits=6, decimal_places=2, null=True, blank=True,
     )
 
     class Meta:

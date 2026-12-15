@@ -147,7 +147,7 @@
             <tr>
                 <td>{{ m.wavelength_nm }}</td>
                 <td>{{ m.direction_label_text }}</td>
-                <td>{% if m.measured_db is not None %}{{ m.measured_db|floatformat:3 }}{% else %}&mdash;{% endif %}</td>
+                <td>{% if m.measured_db is not None %}{{ m.measured_db|floatformat:2 }}{% else %}&mdash;{% endif %}</td>
                 <td>{{ m.theoretical_db|floatformat:2 }}</td>
                 <td>
                     {% if m.is_plausible is None %}

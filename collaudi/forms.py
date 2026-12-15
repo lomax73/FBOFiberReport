@@ -98,7 +98,7 @@ class FiberStrandAttachmentForm(forms.ModelForm):
 
 
 class FiberMeasurementForm(forms.ModelForm):
-    measured_db = forms.DecimalField(max_digits=7, decimal_places=3, required=True)
+    measured_db = forms.DecimalField(max_digits=6, decimal_places=2, required=True)
 
     class Meta:
         model = FiberMeasurement
