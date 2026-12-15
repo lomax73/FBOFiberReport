@@ -211,6 +211,9 @@ def fibertest_measurements(request, pk):
         {'strand': strand, 'formset': fs, 'rows': list(zip(fs.forms, strand.measurements.all()))}
         for strand, fs in zip(strands, formsets)
     ]
+    for strand in strands:  # PDF caricati prima delle anteprime: genera al volo
+        for attachment in strand.attachments.all():
+            attachment.make_preview()
     return render(request, 'collaudi/fibertest_measurements.html', {
         'project': fiber_test.project,
         'fiber_test': fiber_test,
@@ -234,7 +237,8 @@ def attachment_add(request, pk):
         form = FiberStrandAttachmentForm({'description': description}, {'file': f})
         if form.is_valid():
             form.instance.strand = strand
-            form.save()
+            attachment = form.save()
+            attachment.make_preview()
             saved += 1
         else:
             messages.error(request, f'{f.name}: ' + ' '.join(form.errors.get('file', ['file non valido.'])))
@@ -249,6 +253,7 @@ def attachment_delete(request, pk):
     attachment = get_object_or_404(FiberStrandAttachment, pk=pk)
     test_pk = attachment.strand.fiber_test_id
     attachment.file.delete(save=False)
+    attachment.preview.delete(save=False)
     attachment.delete()
     return redirect('fibertest-measurements', pk=test_pk)
 

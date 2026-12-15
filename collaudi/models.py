@@ -1,7 +1,9 @@
 from decimal import Decimal
+import io
 from pathlib import Path
 
 from django.core.exceptions import ValidationError
+from django.core.files.base import ContentFile
 from django.db import models
 from django.urls import reverse
 
@@ -155,11 +157,35 @@ class FiberStrandAttachment(models.Model):
 
     strand = models.ForeignKey('FiberStrand', on_delete=models.CASCADE, related_name='attachments')
     file = models.FileField('File', upload_to='strand_attachments/', validators=[validate_attachment])
+    preview = models.ImageField(
+        'Anteprima', upload_to='strand_attachments/previews/', blank=True, editable=False,
+        help_text='Miniatura della prima pagina, generata per i PDF.',
+    )
     description = models.CharField('Descrizione', max_length=200, blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['uploaded_at', 'pk']
+
+    def make_preview(self):
+        """Genera la miniatura PNG della prima pagina di un PDF. Se il PDF è
+        illeggibile o protetto non solleva errori: resta senza anteprima."""
+        if not self.is_pdf or self.preview:
+            return
+        try:
+            import pypdfium2 as pdfium
+
+            pdf = pdfium.PdfDocument(self.file.path)
+            try:
+                image = pdf[0].render(scale=1.6).to_pil().convert('RGB')
+            finally:
+                pdf.close()
+            image.thumbnail((900, 900))
+            buf = io.BytesIO()
+            image.save(buf, 'PNG')
+            self.preview.save(f'{Path(self.file.name).stem}.png', ContentFile(buf.getvalue()), save=True)
+        except Exception:
+            return
 
     def __str__(self):
         return f'{self.strand} · allegato {self.pk}'
@@ -175,9 +201,11 @@ class FiberStrandAttachment(models.Model):
     @property
     def image_uri(self):
         """URI file:// per il report PDF (WeasyPrint); None per i PDF, che
-        non si possono incorporare come immagine."""
-        if not self.file or self.is_pdf:
+        usano la miniatura della prima pagina (None se non disponibile)."""
+        if not self.file:
             return None
+        if self.is_pdf:
+            return Path(self.preview.path).as_uri() if self.preview else None
         return Path(self.file.path).as_uri()
 
 

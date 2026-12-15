@@ -5,3 +5,4 @@ weasyprint
 pillow
 graphviz
 requests
+pypdfium2
